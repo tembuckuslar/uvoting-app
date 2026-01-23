@@ -10,3 +10,4 @@ const positionSchema = new mongoose.Schema({
 
 module.exports = mongoose.model('Position', positionSchema);
 
+
