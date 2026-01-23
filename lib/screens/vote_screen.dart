@@ -17,11 +17,15 @@ class _VoteScreenState extends State<VoteScreen> {
   @override
   void initState() {
     super.initState();
-    getPositions().then((data) => setState(() => positions = data));
+    // ✅ Call Api.getPositions instead of undefined getPositions
+    Api.getPositions().then((data) {
+      setState(() => positions = data);
+    });
   }
 
   void _loadCandidates(String pos) async {
-    final data = await getCandidates(pos);
+    // ✅ Call Api.getCandidates instead of undefined getCandidates
+    final data = await Api.getCandidates(pos);
     setState(() {
       selectedPosition = pos;
       candidates = data;
@@ -32,16 +36,30 @@ class _VoteScreenState extends State<VoteScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Vote")),
-      body: Column(children: [
-        ...positions.map((p) => ListTile(title: Text(p), onTap: () => _loadCandidates(p))),
-        ...candidates.map((c) => ListTile(
-          title: Text(c),
-          trailing: ElevatedButton(
-            child: const Text("Vote"),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => VerifyIdentityScreen(candidate: c))),
-          ),
-        )),
-      ]),
+      body: Column(
+        children: [
+          // List of positions
+          ...positions.map((p) => ListTile(
+            title: Text(p),
+            onTap: () => _loadCandidates(p),
+          )),
+          const Divider(),
+          // List of candidates for the selected position
+          ...candidates.map((c) => ListTile(
+            title: Text(c),
+            trailing: ElevatedButton(
+              child: const Text("Vote"),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => VerifyIdentityScreen(candidate: c),
+                ),
+              ),
+            ),
+          )),
+        ],
+      ),
     );
   }
 }
+
