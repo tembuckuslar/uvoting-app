@@ -4,8 +4,31 @@ import 'package:http/http.dart' as http;
 class Api {
   // Adjust baseUrl depending on emulator/device
   static const String baseUrl = "http://10.0.2.2:3000/api"; // Android emulator
-  // For iOS simulator: "http://localhost:3000/api"
-  static const String baseUrl2= "http://localhost:3000/api";
+  static const String baseUrl2 = "http://localhost:3000/api";
+
+  /// NEW: Added Login Method
+  static Future<String> login(String email, String password) async {
+    try {
+      final response = await http.post(
+        Uri.parse("$baseUrl/login"), // Ensure your backend has this endpoint
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "email": email,
+          "password": password,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        // Assuming your backend returns a field called 'role' (e.g., "ADMIN" or "USER")
+        return data['role'] ?? "USER";
+      } else {
+        return "ERROR";
+      }
+    } catch (e) {
+      throw Exception("Connection error: $e");
+    }
+  }
 
   /// Fetch all positions (e.g. President, Secretary, Treasurer)
   static Future<List<String>> getPositions() async {
